@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Manage products | Snapfone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="photos/icon.png">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin">
+<main id="login" hidden>
+  <img src="photos/logo.png" alt="Snapfone" width="150" height="212">
+  <h1>Manage products</h1>
+  <form id="login-form">
+    <input type="text" name="username" value="snapfone" autocomplete="username" hidden>
+    <label for="password">Password</label>
+    <input type="password" id="password" autocomplete="current-password" required>
+    <p class="problem" role="alert"></p>
+    <button class="btn dark">Log in</button>
+  </form>
+</main>
+
+<main id="list" hidden>
+  <header>
+    <a href="index.html" aria-label="Open the shop"><img src="photos/logo.png" alt="" width="150" height="212"></a>
+    <a class="soft" href="shop.html" target="_blank">See shop</a>
+    <button type="button" class="plain" id="logout">Log out</button>
+  </header>
+  <div class="top">
+    <h1>Products</h1>
+    <button type="button" class="btn dark" id="add">Add product</button>
+  </div>
+  <input type="search" id="find" placeholder="Find a product" aria-label="Find a product" autocomplete="off">
+  <p class="told" id="told" role="status"></p>
+  <ul id="rows"></ul>
+</main>
+
+<main id="edit" hidden>
+  <form id="form" novalidate>
+    <header>
+      <button type="button" class="plain" id="back">Back</button>
+    </header>
+    <h1 id="form-title">Add product</h1>
+
+    <div class="photo">
+      <label class="drop-photo" id="photo-box"><input type="file" id="photo" accept="image/*"><span id="photo-view"></span></label>
+      <button type="button" class="plain" id="photo-off" hidden>Remove photo</button>
+    </div>
+
+    <div class="fields">
+      <div class="field"><label for="name">Product name</label><input id="name" maxlength="80" autocomplete="off" placeholder="Clear case with MagSafe"></div>
+      <div class="field"><label for="note">Short description <small>optional</small></label><input id="note" maxlength="120" autocomplete="off" placeholder="For iPhone, magnets built in"></div>
+      <div class="field"><label for="price">Price in rupees</label><input id="price" inputmode="numeric" autocomplete="off" placeholder="2500"></div>
+      <div class="field"><label for="kind">Category</label><select id="kind"></select></div>
+      <fieldset class="field"><legend>Which phones does it fit?</legend>
+        <div class="choice"><label><input type="radio" name="fits" value="all" checked><span>Any phone</span></label><label><input type="radio" name="fits" value="some"><span>Certain phones</span></label></div>
+        <div id="phones-box" hidden>
+          <div id="phones"></div>
+          <div class="add-phone"><input id="new-phone" maxlength="50" autocomplete="off" aria-label="Another phone model" placeholder="Another phone model"><button type="button" class="soft" id="add-phone">Add</button></div>
+        </div>
+      </fieldset>
+      <label class="switch"><input type="checkbox" id="hot"><span>Show in "Hot right now"<small>The home page has four places. The newest ones show.</small></span></label>
+      <label class="switch"><input type="checkbox" id="sold-out"><span>Sold out<small>Stays in the shop, but nobody can order it.</small></span></label>
+      <p class="problem" role="alert" id="form-problem"></p>
+      <button class="btn dark" id="save">Publish</button>
+      <button type="button" class="plain danger" id="remove" hidden>Delete product</button>
+    </div>
+  </form>
+</main>
+
+<dialog id="sure" aria-labelledby="sure-title">
+  <h2 id="sure-title"></h2>
+  <p>It disappears from the shop. This cannot be undone.</p>
+  <div><button type="button" class="btn" id="keep">Keep it</button><button type="button" class="btn red" id="delete">Delete product</button></div>
+</dialog>
+<script src="admin.js"></script>
+</body>
+</html>

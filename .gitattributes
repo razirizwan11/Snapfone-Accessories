@@ -1,0 +1,5 @@
+# The VPS needs Unix line endings
+* text=auto eol=lf
+*.webp binary
+*.png binary
+*.jpg binary

@@ -1,0 +1,11 @@
+{
+  "categories": {
+    "cases": {"name": "Cases", "kinds": ["Clear", "MagSafe", "Silicone", "Leather"]},
+    "protectors": {"name": "Protectors", "kinds": ["Tempered glass", "Privacy", "Camera lens"]},
+    "charging": {"name": "Charging", "kinds": ["iPhone chargers", "Type-C chargers", "Wireless chargers", "Car chargers", "iPhone cables", "Type-C cables", "Micro USB cables", "10,000 mAh power banks", "20,000 mAh power banks", "30,000 mAh power banks"]},
+    "audio": {"name": "Audio", "kinds": ["Wireless earbuds", "Noise-cancelling earbuds", "Gaming earbuds", "Bluetooth headphones", "Wired headphones", "Neckbands", "iPhone handsfree", "Type-C handsfree", "3.5mm handsfree", "Gaming handsfree", "Speakers", "Sound bars"]},
+    "watches": {"name": "Watches", "kinds": ["Round dial smartwatches", "Square dial smartwatches", "Rugged smartwatches", "Women's smartwatches", "Silicone straps", "Leather straps", "Metal straps", "Watch charging cables"]},
+    "more": {"name": "More", "kinds": ["Smart trackers", "Wireless mics", "OTG and USB", "Rechargeable cells", "Phone holders", "Gift boxes"]}
+  },
+  "phones": ["iPhone 17 Pro", "iPhone 16", "iPhone 15", "iPhone 13", "Samsung Galaxy S25", "Samsung Galaxy A56", "Samsung Galaxy A16", "Redmi Note 14", "Infinix Hot 50", "Tecno Spark 30", "Vivo Y19s", "Oppo A5"]
+}

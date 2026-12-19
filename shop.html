@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shop all accessories | Snapfone</title>
+<meta name="description" content="Cases, screen protectors, chargers and audio for your phone. Order on WhatsApp and pay cash on delivery in Pakistan.">
+<meta name="theme-color" content="#e4e6e9">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="photos/icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="shop-page">
+<a class="skip" href="#grid">Skip to products</a>
+
+<main id="top" class="shop">
+  <h1>What do you want to buy?</h1>
+  <div class="toolbar">
+    <div class="tabs glass" role="group" aria-label="Product type" id="tabs"></div>
+    <label class="sort"><span class="sr">Sort by</span>
+      <select id="sort">
+        <option value="">Featured</option>
+        <option value="low">Price, low to high</option>
+        <option value="high">Price, high to low</option>
+      </select>
+    </label>
+  </div>
+  <p class="count" aria-live="polite" id="count"></p>
+  <div class="kinds" role="group" aria-label="Smaller types" id="kinds" hidden></div>
+  <ul class="grid" id="grid"></ul>
+</main>
+
+<script src="products.js"></script>
+<script src="catalog.js"></script>
+<script src="layout.js"></script>
+<script src="app.js"></script>
+<script src="shop.js"></script>
+</body>
+</html>
