@@ -1,0 +1,46 @@
+# Every push to main is checked, then put on the VPS.
+# Set up once with "bash deploy/auto.sh" on the VPS, which prints the DEPLOY secret.
+name: Deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: bash deploy/check.sh
+  deploy:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Update the VPS
+        env:
+          DEPLOY: ${{ secrets.DEPLOY }}
+        run: |
+          if [ -z "$DEPLOY" ]; then echo "::error::The DEPLOY secret is missing. Run deploy/auto.sh on the VPS once, then add what it prints."; exit 1; fi
+          umask 077; cd "$RUNNER_TEMP"
+          printf '%s' "$DEPLOY" | tr -d '[:space:]' | base64 -d > all
+          host=$(sed -n 1p all); port=$(sed -n 2p all)
+          echo "::add-mask::$host"
+          echo "[$host]:$port $(sed -n 3p all)" > known
+          echo "$host $(sed -n 3p all)" >> known
+          sed 1,3d all > key
+          # This key can only start the update on the VPS, whatever is asked for here
+          ssh -T -i key -p "$port" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=known -o ConnectTimeout=20 -o ServerAliveInterval=30 "root@$host" update
+      - name: Remove the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/all" "$RUNNER_TEMP/key" "$RUNNER_TEMP/known"
