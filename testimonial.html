@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>What customers say | Snapfone</title>
-<meta name="description" content="Reviews from people who bought phone accessories from Snapfone.">
+<meta name="description" content="Reviews from people who bought phone accessories from Snapfone">
 <meta name="theme-color" content="#e4e6e9">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,13 +28,32 @@
   <div id="review-list"></div>
   <section class="write">
     <h2>Bought something from us?</h2>
-    <p>Tell us how it is. Good or bad, we want to know.</p>
-    <a class="soft" id="write" target="_blank" rel="noopener">Send your review</a>
+    <p>Tell us how it is<br>Good or bad, we want to know</p>
+    <button type="button" class="soft" id="write">Write a review</button>
   </section>
 </main>
 
+<dialog id="review-box" aria-label="Write a review">
+  <button type="button" class="close" data-close aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <form id="review-form" novalidate>
+    <h2>Write a review</h2>
+    <fieldset class="rate"><legend>Your rating</legend><div id="rate"></div></fieldset>
+    <div class="field"><label for="review-type">What did you buy?</label><select id="review-type"></select></div>
+    <div class="field"><label for="review-text">Your review</label><textarea id="review-text" rows="4" maxlength="500" placeholder="How is it?"></textarea></div>
+    <div class="field"><label for="review-name">Your name</label><input id="review-name" maxlength="40" autocomplete="name"></div>
+    <p class="wrong" id="review-problem" role="alert"></p>
+    <button class="btn dark" id="review-send">Send review</button>
+    <p class="fine">We read every review before it shows here, with your name</p>
+  </form>
+  <div id="review-done" hidden>
+    <h2 tabindex="-1">Thank you</h2>
+    <p>We have your review<br>It shows here once we have read it</p>
+    <button type="button" class="btn dark" data-close>Done</button>
+  </div>
+</dialog>
+
 <script src="products.js"></script>
-<script src="catalog.js"></script>
+<script src="catalog"></script>
 <script src="layout.js"></script>
 <script src="app.js"></script>
 <script src="testimonial.js"></script>

@@ -3,6 +3,14 @@ const rs = (n) => "Rs " + n.toLocaleString("en-US");
 // Product text is typed on the admin page, so it is made safe before it goes into the page
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
+// A product on sale has "was", the higher price before. The % is rounded down so it never promises too much.
+const off = (p) => (p.was > p.price ? Math.floor((p.was - p.price) * 100 / p.was) : 0);
+const priceTag = (p) => rs(p.price) + (p.was > p.price ? ` <s><span class="sr">was </span>${rs(p.was)}</s>` : "");
+const offTag = (p) => (off(p) ? `<span class="sale">${off(p)}% off</span>` : "");
+// Counts visits, product views and WhatsApp taps for the Analytics page
+const seen = (what, id) => { fetch("api/seen", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ what, id }) }).catch(() => {}); };
+try { if (!sessionStorage.visited) { sessionStorage.visited = 1; seen("visit"); } } catch {}
+
 // Drawings that stand in for product photos
 const lens = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#g-metal)"/><circle cx="${x}" cy="${y}" r="${r * 0.82}" fill="url(#g-lens)"/><circle cx="${x - r * 0.25}" cy="${y - r * 0.3}" r="${r * 0.14}" fill="#fff" opacity=".7"/>`;
 const svg = (box, inner, cls = "") => `<svg viewBox="${box}" class="${cls}" aria-hidden="true">${inner}</svg>`;
@@ -61,6 +69,9 @@ const ART = {
 // .webp and .png photos are cut out on a transparent background; .jpg photos fill the tile
 const picture = (p) => (p.photo ? `<img src="${p.photo}" alt="" loading="lazy" class="${/\.(webp|png)$/.test(p.photo) ? "cutout" : ""}">` : ART[p.art]?.(p.tint) || `<img src="photos/logo-large.webp" alt="" loading="lazy" class="cutout no-photo">`);
 
+// The gold star for genuine Apple products
+const genuineStar = '<svg class="gold" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.8l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z" fill="currentColor"/></svg>';
+
 const find = (id) => PRODUCTS.find((p) => p.id === id);
 
 // The menu turns to glass once the page scrolls
@@ -90,8 +101,8 @@ function showResults() {
   const typed = $("#q").value.trim();
   const words = typed.toLowerCase().split(/\s+/).filter(Boolean);
   const found = PRODUCTS.map((p) => match(p, words)).filter(Boolean);
-  $("#search-note").textContent = !typed ? "" : found.length ? `${found.length} ${found.length === 1 ? "product" : "products"}` : `Nothing matches "${typed}". Try a product like "case", or your phone model.`;
-  $("#results").innerHTML = found.map(({ p, phone }) => `<li><button type="button" class="result" data-found="${p.id}" data-phone="${esc(phone)}"${p.soldOut ? " disabled" : ""}><span class="thumb">${picture(p)}</span><span><strong>${esc(p.name)}</strong><small>${esc(phone && p.fits !== "all" ? `Fits ${phone}` : p.note)}</small></span><span>${p.soldOut ? "Sold out" : rs(p.price)}</span></button></li>`).join("");
+  $("#search-note").textContent = !typed ? "" : found.length ? `${found.length} ${found.length === 1 ? "product" : "products"}` : `Nothing matches "${typed}", try a product like "case", or your phone model`;
+  $("#results").innerHTML = found.map(({ p, phone }) => `<li><button type="button" class="result" data-found="${p.id}" data-phone="${esc(phone)}"${p.soldOut ? " disabled" : ""}><span class="thumb">${picture(p)}</span><span><strong>${esc(p.name)}</strong><small>${esc(phone && p.fits !== "all" ? `Fits ${phone}` : p.note)}</small></span><span>${p.soldOut ? "Sold out" : priceTag(p)}</span></button></li>`).join("");
 }
 $("#open-search").addEventListener("click", () => { $("#q").value = ""; showResults(); search.showModal(); $("#q").focus(); runHero(); });
 $("#close-search").addEventListener("click", () => search.close());
@@ -119,7 +130,10 @@ function openSheet(id, phone = "") {
   const needsPhone = p.fits !== "all";
   $("#sheet-name").textContent = p.name;
   $("#sheet-note").textContent = p.note;
-  $("#sheet-art").innerHTML = picture(p);
+  $("#sheet-price").innerHTML = p.was > p.price ? `${priceTag(p)} ${offTag(p)}` : "";
+  const shots = [p.photo, ...(p.more || [])];
+  $("#sheet-art").innerHTML = shots.length < 2 ? picture(p) : `<div class="shots" tabindex="0" role="group" aria-label="${shots.length} photos">${shots.map((photo) => `<div>${picture({ ...p, photo })}</div>`).join("")}</div><div class="shot-dots">${shots.map((_, i) => `<button type="button" data-shot="${i}" aria-label="Photo ${i + 1} of ${shots.length}" aria-current="${!i}"></button>`).join("")}</div>`;
+  seen("look", p.id);
   $("#sheet-phone-field").hidden = !needsPhone;
   $("#sheet-phone").required = needsPhone;
   $("#sheet-phone").innerHTML = needsPhone ? options(p.fits, "Choose your phone") : "";
@@ -136,6 +150,9 @@ $(".stepper").addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (b) { state.qty = Math.min(20, Math.max(1, state.qty + Number(b.dataset.step))); updateTotal(); }
 });
+// More than one photo: swipe on a phone, or press the dots
+$("#sheet-art").addEventListener("click", (e) => { const b = e.target.closest("[data-shot]"), box = $(".shots"); if (b) box.scrollTo({ left: b.dataset.shot * box.clientWidth, behavior: calm.matches ? "auto" : "smooth" }); });
+$("#sheet-art").addEventListener("scroll", (e) => { const at = Math.round(e.target.scrollLeft / e.target.clientWidth); document.querySelectorAll("[data-shot]").forEach((b, i) => b.setAttribute("aria-current", i === at)); }, true);
 $(".close").addEventListener("click", () => sheet.close());
 sheet.addEventListener("click", (e) => { if (e.target === sheet) sheet.close(); });
 
@@ -159,16 +176,18 @@ function orderLink() {
 }
 $("#order-form").addEventListener("submit", (e) => {
   e.preventDefault();
+  seen("order", state.product.id);
   window.open(orderLink(), "_blank", "noopener");
 });
 
 // Reviews. Samples only ever show in preview, so they cannot go live by accident
-const reviews = REVIEWS.filter((r) => SHOP.preview || !r.sample);
+// Reviews from customers come first, once the owner has chosen to show them.
+const reviews = [...(typeof SENT_REVIEWS === "undefined" ? [] : SENT_REVIEWS), ...REVIEWS.filter((r) => SHOP.preview || !r.sample)];
 const STAR = "M10 1.8l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z";
 // fill runs from 0 (grey) to 1 (gold); 0.7 colours the left 70% of the star
 const star = (fill) => `<svg viewBox="0 0 20 20" aria-hidden="true"><path class="off" d="${STAR}"/>${fill > 0 ? `<path d="${STAR}" style="clip-path: inset(0 ${Math.round((1 - fill) * 100)}% 0 0)"/>` : ""}</svg>`;
 const stars = (n) => `<div class="stars" role="img" aria-label="${n} out of 5 stars">${[1, 2, 3, 4, 5].map((i) => star(Math.min(1, Math.max(0, n - i + 1)))).join("")}</div>`;
-const reviewCard = (r) => `<li>${stars(r.stars)}<blockquote>${r.text}</blockquote><p><strong>${r.name}</strong>, ${r.city}<span>${r.product}${r.sample ? " (sample)" : ""}</span></p></li>`;
+const reviewCard = (r) => `<li>${stars(r.stars)}<blockquote>${esc(r.text)}</blockquote><p><strong>${esc(r.name)}</strong>${r.city ? `, ${esc(r.city)}` : ""}<span>${esc(r.product || CATEGORIES[r.type]?.name || "")}</span></p></li>`;
 
 // Liquid glass
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -252,9 +271,9 @@ document.addEventListener("pointermove", (e) => {
 
 // Footer
 $("#foot-types").insertAdjacentHTML("beforeend", Object.entries(TYPES).slice(1).map(([k, v]) => `<a href="shop.html?type=${k}">${v}</a>`).join(""));
+for (const a of document.querySelectorAll("[data-wa]")) Object.assign(a, { href: `https://wa.me/${SHOP.whatsapp}`, target: "_blank", rel: "noopener" });
 $("#year").textContent = new Date().getFullYear();
 const social = [["Instagram", SHOP.instagram], ["TikTok", SHOP.tiktok]].filter(([, link]) => link || SHOP.preview);
-$("#follow").insertAdjacentHTML("beforeend", social.map(([name, link]) => (link ? `<a href="${link}" target="_blank" rel="noopener">${name}</a>` : `<span>${name} (add link)</span>`)).join(""));
+$("#follow").insertAdjacentHTML("beforeend", social.map(([name, link]) => (link ? `<a href="${link}" target="_blank" rel="noopener">${name}</a>` : `<span>${name}</span>`)).join(""));
 $("#follow").hidden = !social.length;
 $("#foot-reviews").hidden = !reviews.length;
-$("#preview-note").hidden = !SHOP.preview;

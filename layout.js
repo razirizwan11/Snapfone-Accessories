@@ -22,7 +22,7 @@ document.body.insertAdjacentHTML("beforeend", `<footer>
   <div class="foot">
     <div class="foot-ask">
       <h2><img class="foot-mark" src="photos/logo.png" alt="Snapfone" width="150" height="212">Accessories</h2>
-      <p>Snap it on.</p>
+      <p>Snap it on</p>
     </div>
     <nav aria-label="Shop" id="foot-types">
       <h3>Shop</h3>
@@ -38,8 +38,8 @@ document.body.insertAdjacentHTML("beforeend", `<footer>
     </nav>
   </div>
   <div class="foot-end">
-    <p>© <span id="year"></span> Snapfone. Cash on delivery in Pakistan.</p>
-    <p id="preview-note" hidden>Preview version. Products, prices and reviews are samples.</p>
+    <p>© <span id="year"></span> Snapfone, cash on delivery in Pakistan</p>
+    <nav aria-label="Legal"><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms and conditions</a></nav>
   </div>
 </footer>
 
@@ -60,6 +60,7 @@ document.body.insertAdjacentHTML("beforeend", `<footer>
     <div class="sheet-body">
       <h2 id="sheet-name"></h2>
       <p id="sheet-note"></p>
+      <p id="sheet-price"></p>
       <div class="field" id="sheet-phone-field">
         <label for="sheet-phone">Your phone</label>
         <select id="sheet-phone"></select>
@@ -73,7 +74,7 @@ document.body.insertAdjacentHTML("beforeend", `<footer>
         </div>
       </div>
       <button type="submit" class="btn order">Order on WhatsApp, <span id="total"></span></button>
-      <p class="fine">Delivery is added when we confirm. Pay cash on delivery.</p>
+      <p class="fine">Delivery is added when we confirm<br>Pay cash on delivery</p>
     </div>
   </form>
 </dialog>`);

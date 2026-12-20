@@ -14,7 +14,7 @@
 </head>
 <body class="admin">
 <main id="login" hidden>
-  <img src="photos/logo.png" alt="Snapfone" width="150" height="212">
+  <p class="brand"><img src="photos/logo.png" alt="Snapfone" width="150" height="212">Accessories</p>
   <h1>Manage products</h1>
   <form id="login-form">
     <input type="text" name="username" value="snapfone" autocomplete="username" hidden>
@@ -25,15 +25,40 @@
   </form>
 </main>
 
+<aside id="side" hidden>
+  <a href="index.html" class="brand" aria-label="Snapfone Accessories, open the shop"><img src="photos/logo.png" alt="" width="150" height="212">Accessories</a>
+  <nav aria-label="Admin">
+    <button type="button" data-go="list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/></svg>Products</button>
+    <button type="button" data-go="edit" id="add"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/></svg>Add product</button>
+    <button type="button" data-go="said"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z"/></svg>Reviews<em id="waiting" hidden></em></button>
+    <button type="button" data-go="numbers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg>Analytics</button>
+  </nav>
+  <div class="side-end"><a class="plain" href="shop.html" target="_blank">See shop</a><button type="button" class="plain" id="logout">Log out</button></div>
+</aside>
+
+<main id="said" hidden>
+  <div class="top"><h1>Reviews</h1></div>
+  <p class="fine">New reviews stay hidden until you press Approve</p>
+  <p class="told" id="said-told" role="status"></p>
+  <ul id="said-list"></ul>
+</main>
+
+<main id="numbers" hidden>
+  <div class="top">
+    <h1>Analytics</h1>
+    <div class="choice" role="group" aria-label="Time shown"><label><input type="radio" name="span" value="7" checked><span>7 days</span></label><label><input type="radio" name="span" value="30"><span>30 days</span></label></div>
+  </div>
+  <p class="problem" role="alert" id="numbers-problem"></p>
+  <dl id="totals"></dl>
+  <section><h2>Visits each day</h2><div id="chart"></div>
+    <details><summary>Show as a table</summary><table id="day-table"></table></details></section>
+  <section><h2>Products people look at</h2><table id="top-table"></table></section>
+  <p class="fine">A visit is one person opening the shop<br>WhatsApp taps are people who pressed the order button, not finished sales<br>Your own visits are not counted while you are logged in</p>
+</main>
+
 <main id="list" hidden>
-  <header>
-    <a href="index.html" aria-label="Open the shop"><img src="photos/logo.png" alt="" width="150" height="212"></a>
-    <a class="soft" href="shop.html" target="_blank">See shop</a>
-    <button type="button" class="plain" id="logout">Log out</button>
-  </header>
   <div class="top">
     <h1>Products</h1>
-    <button type="button" class="btn dark" id="add">Add product</button>
   </div>
   <input type="search" id="find" placeholder="Find a product" aria-label="Find a product" autocomplete="off">
   <p class="told" id="told" role="status"></p>
@@ -48,14 +73,19 @@
     <h1 id="form-title">Add product</h1>
 
     <div class="photo">
-      <label class="drop-photo" id="photo-box"><input type="file" id="photo" accept="image/*"><span id="photo-view"></span></label>
-      <button type="button" class="plain" id="photo-off" hidden>Remove photo</button>
+      <div id="shots"></div>
+      <input type="file" id="photo" accept="image/*" multiple hidden>
+      <p class="fine">Up to three photos<br>The first one shows in the shop</p>
     </div>
 
     <div class="fields">
       <div class="field"><label for="name">Product name</label><input id="name" maxlength="80" autocomplete="off" placeholder="Clear case with MagSafe"></div>
       <div class="field"><label for="note">Short description <small>optional</small></label><input id="note" maxlength="120" autocomplete="off" placeholder="For iPhone, magnets built in"></div>
-      <div class="field"><label for="price">Price in rupees</label><input id="price" inputmode="numeric" autocomplete="off" placeholder="2500"></div>
+      <div class="field prices">
+        <div><label for="price">Price in rupees</label><input id="price" inputmode="numeric" autocomplete="off" placeholder="2000"></div>
+        <div><label for="new-price">New price <small>optional</small></label><input id="new-price" inputmode="numeric" autocomplete="off" placeholder="1000" aria-describedby="sale"></div>
+        <p id="sale" role="status"></p>
+      </div>
       <div class="field"><label for="kind">Category</label><select id="kind"></select></div>
       <fieldset class="field"><legend>Which phones does it fit?</legend>
         <div class="choice"><label><input type="radio" name="fits" value="all" checked><span>Any phone</span></label><label><input type="radio" name="fits" value="some"><span>Certain phones</span></label></div>
@@ -64,8 +94,9 @@
           <div class="add-phone"><input id="new-phone" maxlength="50" autocomplete="off" aria-label="Another phone model" placeholder="Another phone model"><button type="button" class="soft" id="add-phone">Add</button></div>
         </div>
       </fieldset>
-      <label class="switch"><input type="checkbox" id="hot"><span>Show in "Hot right now"<small>The home page has four places. The newest ones show.</small></span></label>
-      <label class="switch"><input type="checkbox" id="sold-out"><span>Sold out<small>Stays in the shop, but nobody can order it.</small></span></label>
+      <label class="switch"><input type="checkbox" id="genuine"><span>Genuine Apple product<small>Shows a gold star and goes in Apple Genuine Products<br>Original Apple only, no copies</small></span></label>
+      <label class="switch"><input type="checkbox" id="hot"><span>Show in "Hot right now"<small>The home page has four places<br>The newest ones show</small></span></label>
+      <label class="switch"><input type="checkbox" id="sold-out"><span>Sold out<small>Stays in the shop, but nobody can order it</small></span></label>
       <p class="problem" role="alert" id="form-problem"></p>
       <button class="btn dark" id="save">Publish</button>
       <button type="button" class="plain danger" id="remove" hidden>Delete product</button>
@@ -75,7 +106,7 @@
 
 <dialog id="sure" aria-labelledby="sure-title">
   <h2 id="sure-title"></h2>
-  <p>It disappears from the shop. This cannot be undone.</p>
+  <p>It disappears from the shop<br>This cannot be undone</p>
   <div><button type="button" class="btn" id="keep">Keep it</button><button type="button" class="btn red" id="delete">Delete product</button></div>
 </dialog>
 <script src="admin.js"></script>
