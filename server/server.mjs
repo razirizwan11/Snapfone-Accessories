@@ -7,6 +7,7 @@ import { join, extname } from "node:path";
 import { checkPassword, newSession, validSession, DAYS } from "./auth.mjs";
 import lists from "./lists.json" with { type: "json" };
 import seed from "./seed.mjs";
+import demo from "./demo.mjs";
 
 const SITE = join(import.meta.dirname, "..");
 const DATA = process.env.DATA || join(SITE, "data");
@@ -19,6 +20,15 @@ const RENAMED = { Earbuds: "Wireless earbuds", Headphones: "Bluetooth headphones
 products = products.map((p) => (RENAMED[p.kind] ? { ...p, kind: RENAMED[p.kind] } : p));
 // Samples saved before the genuine Apple mark existed take it from the starting list
 products = products.map((p) => (p.genuine === undefined ? { ...p, genuine: !!(p.sample && seed.find((s) => s.id === p.id)?.genuine) } : p));
+// The demo products go in once. The file remembers that, so deleted ones do not come back.
+const DEMO_DONE = join(DATA, "demo-added");
+if (!existsSync(DEMO_DONE)) {
+  products = [...demo.filter((d) => !products.some((p) => p.id === d.id)), ...products];
+  writeFileSync(CATALOG + ".new", JSON.stringify(products, null, 1));
+  if (existsSync(CATALOG)) copyFileSync(CATALOG, CATALOG + ".before-demo");
+  renameSync(CATALOG + ".new", CATALOG);
+  writeFileSync(DEMO_DONE, "");
+}
 // Write beside the real file, then swap, so a power cut cannot leave half a list. The previous list is kept.
 function save(next) {
   writeFileSync(CATALOG + ".new", JSON.stringify(next, null, 1));
